@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MemoCards SM-2</title>
+  <link rel="stylesheet" href="css/memo.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <div>
+          <h1>MemoCards</h1>
+          <p class="subtitle">Repetição espaçada com SM-2</p>
+        </div>
+      </div>
+      <nav class="top-actions" aria-label="Ações principais">
+        <button id="btn-new-deck" class="btn btn-primary" type="button">Novo baralho</button>
+        <button id="btn-import" class="btn" type="button">Importar</button>
+        <button id="btn-export-json" class="btn" type="button">Exportar JSON</button>
+        <button id="btn-export-csv" class="btn" type="button">Exportar CSV</button>
+        <input id="file-import" type="file" accept=".json,.csv,text/csv,application/json" hidden>
+      </nav>
+    </header>
+
+    <main class="layout">
+      <section class="panel" id="view-dashboard" aria-label="Baralhos e estatísticas">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Para revisar hoje</span>
+            <strong class="stat-value" id="stat-due">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total de cartões</span>
+            <strong class="stat-value" id="stat-total">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Revisões hoje</span>
+            <strong class="stat-value" id="stat-today">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Facilidade média</span>
+            <strong class="stat-value" id="stat-ef">2.50</strong>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Seus baralhos</h2>
+          <span class="hint-inline">Clique em um baralho para estudar ou gerenciar cartões</span>
+        </div>
+        <div class="deck-grid" id="deck-list"></div>
+
+        <div class="chart-card">
+          <div class="section-head">
+            <h2>Revisões nos últimos 14 dias</h2>
+            <span class="hint-inline" id="chart-total">0 revisões no período</span>
+          </div>
+          <div class="chart-wrap" id="review-chart"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="view-deck" hidden aria-label="Detalhes do baralho">
+        <div class="section-head">
+          <div class="inline-group">
+            <button id="btn-back-dashboard" class="btn" type="button">Voltar</button>
+            <div>
+              <h2 id="deck-title">Baralho</h2>
+              <p class="subtitle" id="deck-desc"></p>
+            </div>
+          </div>
+          <div class="inline-group">
+            <button id="btn-start-review" class="btn btn-primary" type="button">Estudar agora</button>
+            <button id="btn-new-card" class="btn" type="button">Novo cartão</button>
+            <button id="btn-delete-deck" class="btn btn-danger" type="button">Excluir baralho</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="cards-table">
+            <thead>
+              <tr>
+                <th>Frente</th>
+                <th>Verso</th>
+                <th>Tags</th>
+                <th>Intervalo</th>
+                <th>EF</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="cards-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="view-review" hidden aria-label="Sessão de revisão">
+        <div class="section-head">
+          <button id="btn-exit-review" class="btn" type="button">Encerrar revisão</button>
+          <span class="hint-inline" id="review-progress">0 / 0</span>
+        </div>
+
+        <div class="review-stage" id="review-stage">
+          <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Cartão de estudo">
+            <div class="card-meta" id="card-meta"></div>
+            <div class="card-content" id="card-front"></div>
+            <p class="card-hint" id="card-hint" hidden></p>
+            <div class="card-divider" id="card-divider" hidden></div>
+            <div class="card-content card-back" id="card-back" hidden></div>
+          </div>
+
+          <div class="review-actions">
+            <button id="btn-show-hint" class="btn" type="button">Mostrar dica</button>
+            <button id="btn-flip" class="btn btn-primary" type="button">Mostrar resposta (Espaço)</button>
+          </div>
+
+          <div class="grade-bar" id="grade-bar" hidden>
+            <button class="btn grade-btn grade-1" data-grade="1" type="button">
+              <span>1 - Errei</span>
+              <small id="next-1">1 dia</small>
+            </button>
+            <button class="btn grade-btn grade-2" data-grade="2" type="button">
+              <span>2 - Difícil</span>
+              <small id="next-2">1 dia</small>
+            </button>
+            <button class="btn grade-btn grade-3" data-grade="3" type="button">
+              <span>3 - Bom</span>
+              <small id="next-3">1 dia</small>
+            </button>
+            <button class="btn grade-btn grade-4" data-grade="4" type="button">
+              <span>4 - Fácil</span>
+              <small id="next-4">4 dias</small>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dialog-deck" class="modal">
+    <form id="form-deck" method="dialog">
+      <h3>Novo baralho</h3>
+      <label>
+        Nome
+        <input id="input-deck-name" type="text" required maxlength="80" placeholder="Ex.: Inglês para viagem">
+      </label>
+      <label>
+        Descrição
+        <input id="input-deck-desc" type="text" maxlength="160" placeholder="Frases úteis e vocabulário básico">
+      </label>
+      <div class="modal-actions">
+        <button id="cancel-deck" class="btn" type="button">Cancelar</button>
+        <button class="btn btn-primary" type="submit">Criar baralho</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-card" class="modal">
+    <form id="form-card" method="dialog">
+      <h3 id="modal-card-title">Novo cartão</h3>
+      <input id="input-card-id" type="hidden">
+      <label>
+        Frente
+        <textarea id="input-card-front" rows="3" required maxlength="500"></textarea>
+      </label>
+      <label>
+        Verso
+        <textarea id="input-card-back" rows="3" required maxlength="500"></textarea>
+      </label>
+      <label>
+        Dica (opcional)
+        <input id="input-card-hint" type="text" maxlength="200">
+      </label>
+      <label>
+        Tags (separadas por vírgula)
+        <input id="input-card-tags" type="text" maxlength="160" placeholder="verbo, cotidiano">
+      </label>
+      <div class="modal-actions">
+        <button id="cancel-card" class="btn" type="button">Cancelar</button>
+        <button class="btn btn-primary" type="submit">Salvar cartão</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/sm2.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/csv-io.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

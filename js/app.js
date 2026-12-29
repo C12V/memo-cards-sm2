@@ -121,8 +121,8 @@
         y: y.toFixed(1),
         width: barW.toFixed(1),
         height: Math.max(barH, item.count > 0 ? 4 : 0).toFixed(1),
-        rx: 4,
-        fill: item.count > 0 ? "#1f5eff" : "#e2e8f0"
+        rx: 1,
+        fill: item.count > 0 ? "#7F1D1D" : "#E6E0D3"
       }));
 
       if (item.count > 0) {
@@ -131,7 +131,7 @@
           y: Math.max(12, y - 5).toFixed(1),
           "text-anchor": "middle",
           "font-size": 11,
-          fill: "#18202c"
+          fill: "#1F1D19"
         });
         valText.textContent = String(item.count);
         svg.appendChild(valText);
@@ -143,7 +143,7 @@
           y: height - 10,
           "text-anchor": "middle",
           "font-size": 10,
-          fill: "#5a6678"
+          fill: "#625B50"
         });
         lbl.textContent = item.label;
         svg.appendChild(lbl);
